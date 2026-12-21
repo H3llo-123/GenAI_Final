@@ -17,8 +17,8 @@ outputs/demo/
 outputs/results.db
 outputs/results.db-wal
 outputs/results.db-shm
-outputs/results.csv
-outputs/report.html
+#outputs/results.csv
+#outputs/report.html
 
 # Model weights & local caches
 models/
