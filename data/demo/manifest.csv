@@ -1,0 +1,11 @@
+sample_id,audio_path,ref_text,ref_pinyin_variants,client_id,age,gender,locale,sentence_type,lang
+DEMO_0001,data/clean_wav/demo/DEMO_0001.wav,今天是二零二六年十二月十二日，氣溫二十三度。,,demo_yating,twenties,female_feminine,zh-TW,數字日期,zh
+DEMO_0002,data/clean_wav/demo/DEMO_0002.wav,請在下午三點四十五分前匯款一萬兩千五百元。,,demo_zhiwei,thirties,male_masculine,zh-TW,數字日期,zh
+DEMO_0003,data/clean_wav/demo/DEMO_0003.wav,我們明天從台北車站搭高鐵前往高雄左營。,,demo_hanhan,twenties,female_feminine,zh-TW,人名地名,zh
+DEMO_0004,data/clean_wav/demo/DEMO_0004.wav,林先生預約了台大醫院內科門診。,,demo_zhiwei,thirties,male_masculine,zh-TW,人名地名,zh
+DEMO_0005,data/clean_wav/demo/DEMO_0005.wav,這個計畫的實施方式確實值得再三確認。,,demo_yating,twenties,female_feminine,zh-TW,同音字,zh
+DEMO_0006,data/clean_wav/demo/DEMO_0006.wav,因為期中考即將來臨，同學都在圖書館複習。,,demo_hanhan,twenties,female_feminine,zh-TW,同音字,zh
+DEMO_0007,data/clean_wav/demo/DEMO_0007.wav,在吵雜的捷運車廂裡面使用語音筆記，很容易受到背景廣播干擾。,,demo_zhiwei,thirties,male_masculine,zh-TW,長句,zh
+DEMO_0008,data/clean_wav/demo/DEMO_0008.wav,人工智慧語音辨識系統需要在不同語速與混響環境下維持穩定表現。,,demo_yating,twenties,female_feminine,zh-TW,長句,zh
+DEMO_0009,data/clean_wav/demo/DEMO_0009.wav,請幫我開啟客廳電燈。,,demo_hanhan,twenties,female_feminine,zh-TW,短詞,zh
+DEMO_0010,data/clean_wav/demo/DEMO_0010.wav,明天上午九點開會。,,demo_zhiwei,thirties,male_masculine,zh-TW,短詞,zh

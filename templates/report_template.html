@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASR Stress-Test Lab 自動化診斷報告</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      margin: 0;
+      padding: 2rem;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header { margin-bottom: 2rem; border-bottom: 2px solid #cbd5e1; padding-bottom: 1rem; }
+    section {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    h1, h2, h3 { color: #1e293b; }
+    .note-box {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+    }
+    .tag {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.92rem; }
+    th, td { border: 1px solid #e2e8f0; padding: 0.55rem 0.75rem; text-align: left; }
+    th { background: #f1f5f9; }
+    .empty-note { color: #64748b; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ASR 弱點探測工具（ASR Stress-Test Lab）診斷報告</h1>
+      <p>受測模型：{{ models | join(', ') }} ｜ 總評測筆數：{{ total_records }} ｜ 崩壞點定義：CER ≥ {{ threshold_pct }}%</p>
+    </header>
+
+    <section>
+      <h2>區塊一：執行摘要與方法學註記</h2>
+      <div class="note-box">
+        <strong>實驗方法學前提：</strong>
+        <ul>
+          <li>資料清洗：已於前處理管線強制過濾 <code>locale=zh-cn</code> 紀錄並驗證零殘留。</li>
+          {% if secondary_compression_note %}
+          <li>二次壓縮註記：原始資料集音檔為 MP3 有損壓縮格式，解碼為 16kHz 單聲道 WAV 後再套用 8kHz 窄頻編碼劣化屬於「二次壓縮」效應。</li>
+          {% endif %}
+          <li>統計推論：採用以說話者（<code>client_id</code>）為單位之 Cluster Bootstrap 重抽樣計算 95% 信賴區間。</li>
+        </ul>
+      </div>
+      <h3>最脆弱 Top 3 聲學條件</h3>
+      <ul>
+        {% for item in top_vulnerable %}
+        <li><code>{{ item.condition_type }}</code>（強度 {{ item.intensity }}）：平均 CER {{ "%.2f"|format(item.cer * 100) }}%</li>
+        {% else %}
+        <li class="empty-note">尚無劣化條件測試數據。</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h2>區塊二：量化趨勢與多維度圖表</h2>
+      <div>{{ charts.noise | safe }}</div>
+      <div>{{ charts.speed | safe }}</div>
+      <div>{{ charts.reverb | safe }}</div>
+      <div>{{ charts.heatmap | safe }}</div>
+      {% if charts.two_factor %}
+      <div>{{ charts.two_factor | safe }}</div>
+      {% endif %}
+      <div>{{ charts.demographics | safe }}</div>
+      {% if charts.hokkien %}
+      <div>{{ charts.hokkien | safe }}</div>
+      {% endif %}
+    </section>
+
+    <section>
+      <h2>區塊三：模型崩壞點（Breaking Point）速查表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>模型</th>
+            <th>劣化維度</th>
+            <th>首次突破 {{ threshold_pct }}% CER 門檻</th>
+            <th>最高平均 CER (%)</th>
+            <th>對照組幻覺觸發率 (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in breaking_points %}
+          <tr>
+            <td>{{ row.model_name }}</td>
+            <td>{{ row.condition_type }}</td>
+            <td>{{ row.breaking_point }}</td>
+            <td>{{ row.max_cer_pct }}%</td>
+            <td>{{ row.hallucination_rate_pct }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>區塊四：典型錯誤案例與工程建議</h2>
+      <ul>
+        <li>若背景雜訊在 SNR ≤ 5 dB 出現明顯崩壞，建議於 ASR 前端導入降噪或設定動態降噪門檻。</li>
+        <li>若語速 ≥ 1.6x 導致辨識大幅衰退，建議於前處理或產品端提供語速過快提示機制。</li>
+        <li>若純靜音／純噪音對照組觸發幻覺，建議搭配靜音能量偵測與 <code>vad_filter</code> 過濾無語音區段。</li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Sample ID</th>
+            <th>模型</th>
+            <th>條件 / 強度</th>
+            <th>錯誤分類標籤</th>
+            <th>標準文字 (ref_norm)</th>
+            <th>辨識文字 (hyp_norm)</th>
+            <th>CER</th>
+            <th>同音字 / 幻覺</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ex in examples %}
+          <tr>
+            <td>{{ ex.sample_id }}</td>
+            <td>{{ ex.model_name }}</td>
+            <td>{{ ex.condition_type }} / {{ ex.intensity }}</td>
+            <td><span class="tag">{{ ex.error_tag }}</span></td>
+            <td>{{ ex.ref_norm }}</td>
+            <td>{{ ex.hyp_norm }}</td>
+            <td>{{ "%.2f"|format((ex.cer or 0) * 100) }}%</td>
+            <td>同音 {{ ex.homophone_err or 0 }} / 幻覺 {{ ex.hallucination_flag or 0 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

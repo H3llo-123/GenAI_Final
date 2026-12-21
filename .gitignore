@@ -1,0 +1,30 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw corpora, generated audio, and experiment artifacts (per AGENTS.md)
+data/raw_mp3/*
+!data/raw_mp3/.gitkeep
+data/clean_wav/*
+!data/clean_wav/.gitkeep
+Taiwan-Tongues-ASR-CE-dataset/
+outputs/audio/*
+!outputs/audio/.gitkeep
+outputs/demo/
+outputs/results.db
+outputs/results.db-wal
+outputs/results.db-shm
+outputs/results.csv
+outputs/report.html
+
+# Model weights & local caches
+models/
+model_for_finetune/
+.cache/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
